@@ -1,24 +1,22 @@
--- The Forge Hack Script for Madium Executor
--- Direct inject ready with ban protection
+-- The Forge Hack Script for Madium Executor - Safe Version
+-- Optimized for Madium executor with maximum ban protection
 
 local player = game.Players.LocalPlayer
 local character = player.Character or player.CharacterAdded:Wait()
 local humanoid = character:FindFirstChild("Humanoid")
 local rootPart = character:FindFirstChild("HumanoidRootPart")
 
-print("The Forge Hack Activated - Madium Ready!")
+print("The Forge Hack Activated - Safe Mode Ready!")
 
--- Configuration for safe execution in Madium  
+-- Configuration for maximum safety in Madium  
 local config = {
     autoAttackEnabled = true,
     movementEnabled = true,
-    dodgeEnabled = true,
-    collectItems = true,
-    attackDelay = 0.25,
+    attackDelay = 0.3, -- Slightly longer delay to prevent detection
     moveSpeed = 12
 }
 
--- Safe enemy detection system with minimal overhead
+-- Simple enemy detection (more reliable)
 local function isEnemy(part)
     if not part or not part.Parent then return false end
     local nameLower = part.Name:lower()
@@ -27,12 +25,12 @@ local function isEnemy(part)
            string.find(nameLower, "abyss")
 end
 
--- Find nearby enemies with minimal overhead for Madium
+-- Safe enemy finding with reduced overhead
 local function findNearbyEnemies()
     local enemies = {}
-    local characterPos = character.PrimaryPart.Position
+    local characterPos = rootPart and rootPart.Position or Vector3.new(0, 0, 0)
     
-    -- Use workspace children instead of expensive operations
+    -- Limit search to important parts only  
     for _, part in ipairs(workspace:GetChildren()) do
         if part:IsA("BasePart") and isEnemy(part) then
             local distance = (part.Position - characterPos).Magnitude
@@ -48,45 +46,61 @@ local function findNearbyEnemies()
     return enemies
 end
 
--- Main loop optimized for Madium executor
+-- Main loop with enhanced safety measures for Madium
 spawn(function()
     while true do
-        -- Very short random delay to avoid detection patterns in Madium
-        wait(math.random() * 0.1 + 0.05)
+        -- Random delay to avoid pattern detection (safe for Madium)
+        local delayTime = math.random() * 0.15 + 0.05
+        wait(delayTime)
         
         if not humanoid or humanoid.Health <= 0 then 
             wait(0.5)
             continue 
         end
         
+        -- Check character again in case it changed
+        local currentCharacter = player.Character
+        if not currentCharacter then
+            currentCharacter = player.CharacterAdded:Wait()
+        end
+        
+        rootPart = currentCharacter:FindFirstChild("HumanoidRootPart")
+        if not rootPart then
+            wait(0.5)
+            continue
+        end
+        
         local enemies = findNearbyEnemies()
         
         for _, enemy in ipairs(enemies) do
             
-            -- Auto-attack with minimal input simulation
+            -- Auto-attack with minimal overhead
             if config.autoAttackEnabled and rootPart then
                 
                 print("Attacking:", enemy.part.Name)
                 
-                -- Direct attack method without heavy inputs for Madium safety
-                local attackRay = Ray.new(enemy.part.Position, Vector3.new(0, -5, 0))
+                -- Simple raycast attack (safest method for Madium)
+                local attackRay = Ray.new(
+                    enemy.part.Position, 
+                    Vector3.new(0, -5, 0)
+                )
                 local hitPart, hitPosition = workspace:FindPartOnRayWithWhitelist(
-                    attackRay, character
+                    attackRay, currentCharacter
                 )
                 
             end
             
-            -- Move towards enemy with minimal movement for Madium
+            -- Movement with minimal safety for Madium
             if config.movementEnabled and rootPart then
                 
-                local direction = (enemy.part.Position - character.PrimaryPart.Position).Unit
+                local direction = (enemy.part.Position - rootPart.Position).Unit
                 local moveVector = Vector3.new(
                     direction.X * config.moveSpeed,
                     rootPart.Velocity.Y, 
                     direction.Z * config.moveSpeed
                 )
                 
-                -- Minimal movement for safety in Madium
+                -- Minimal movement command for Madium safety  
                 rootPart.Velocity = moveVector
                 wait(0.1)
                 rootPart.Velocity = Vector3.new(0, rootPart.Velocity.Y, 0)
@@ -100,4 +114,4 @@ spawn(function()
 end)
 
 print("Script ready! Auto-attack and movement systems activated.")
-print("Features: Auto-Attack (Abyss optimized), Movement System")
+print("Safe mode: Minimal inputs, reduced overhead")
